@@ -1,6 +1,6 @@
 """Download Octopus Agile half-hourly prices to data/raw/octopus_agile_<region>.csv (UTC). No API key needed.
 
-Run from the repo root:  python SOFTWARE/fetch_octopus_agile.py [--region E] [--days 365 | --start YYYY-MM-DD --end YYYY-MM-DD]
+Run from the repo root:  python SOFTWARE/fetch_octopus_agile.py [--region E] [--days 365 | --start YYYY-MM-DD --end YYYY-MM-DD] [--force]
 """
 import argparse
 import sys
@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pandas as pd
 import requests
+
+from safe_save import safe_save
 
 BASE = "https://api.octopus.energy/v1"
 # Older Agile products fill any months the current one doesn't cover.
@@ -59,6 +61,8 @@ def fetch_rates(product, region, start, end):
     while url:
         d = get_json(url, params)
         if not d:
+            if rows:  # a missing first page = product doesn't exist; a missing later page = cut short
+                sys.exit(f"Not saved: {product} stopped after {len(rows)} rows. The old file has not been changed. Try again later.")
             break
         rows.extend(d["results"])
         url, params = d.get("next"), None
@@ -80,6 +84,7 @@ def main():
     ap.add_argument("--end", help="YYYY-MM-DD (default: tomorrow, to catch published rates)")
     ap.add_argument("--product", help="force one product code, e.g. AGILE-24-10-01")
     ap.add_argument("--out", default="data/raw")
+    ap.add_argument("--force", action="store_true", help="save even if shorter than the saved file or full of gaps")
     a = ap.parse_args()
 
     region = a.region.upper()
@@ -114,7 +119,7 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"octopus_agile_{region}.csv"
-    df.to_csv(path, index=False)
+    safe_save(df, path, "valid_from", a.force)
 
     full = pd.date_range(df["valid_from"].min(), df["valid_from"].max(), freq="30min", tz="UTC")
     missing = full.difference(pd.DatetimeIndex(df["valid_from"]))
