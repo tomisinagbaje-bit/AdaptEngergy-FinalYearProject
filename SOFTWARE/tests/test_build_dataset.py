@@ -74,3 +74,28 @@ def test_bad_settlement_period_is_caught(raw):
     _, report = bd.build("E", max_fill=6)
     demand = next(s for s in report["sources"] if s["source"] == "Elexon demand")
     assert demand["sp_time_mismatches"] == 1
+
+
+def scale_generation(slots, fuels, share):
+    path = bd.RAW / "elexon_fuelhh.csv"
+    df = pd.read_csv(path)
+    times = sorted(df["startTime"].unique())
+    hit = df["startTime"].isin([times[i] for i in slots]) & df["fuelType"].isin(fuels)
+    df["generation"] = df["generation"].astype(float)
+    df.loc[hit, "generation"] *= share
+    df.to_csv(path, index=False)
+
+
+@pytest.mark.parametrize("share", [5 / 6, 1 / 2, 1 / 6, 0])
+def test_missing_generation_readings_are_replaced(raw, share):
+    scale_generation([60, 61], ["WIND", "CCGT", "NUCLEAR"], share)
+    df, report = bd.build("E", max_fill=6)
+    assert report["columns"]["gen_total_mw"]["filled"] == 2
+    assert df["gen_total_mw"].tolist() == [18000] * raw
+
+
+def test_real_wind_drop_is_kept(raw):
+    scale_generation([60, 61], ["WIND"], 0.3)
+    df, report = bd.build("E", max_fill=6)
+    assert report["columns"]["gen_total_mw"]["filled"] == 0
+    assert df["gen_total_mw"].iloc[60] == 12400

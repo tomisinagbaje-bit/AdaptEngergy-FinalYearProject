@@ -12,6 +12,7 @@ import pandas as pd
 RAW, OUT, REPORTS = Path("data/raw"), Path("data/processed"), Path("reports")
 LONDON = "Europe/London"
 SLOT = pd.Timedelta(minutes=30)
+GLITCH_RATIO = 0.87  # below this share of the median of the 9 half-hours centred on it = readings missing
 FUELS = ["WIND", "CCGT", "NUCLEAR", "BIOMASS", "NPSHYD", "PS"]
 
 
@@ -73,6 +74,15 @@ def load_elexon(name, cols, dtype=None):
     return df, st
 
 
+def generation_glitches(total, nuclear):
+    # Each half-hour averages six 5-minute readings. When some are missing, every fuel drops by the
+    # same share at once (5/6, 2/3, 1/2, 1/3, 1/6 or 0). Nuclear output is steady, so nuclear and the
+    # total both dropping for a slot or two is a publishing glitch, not a real change.
+    def low(s):
+        return s < GLITCH_RATIO * s.rolling(9, center=True, min_periods=3).median()
+    return (total == 0) | (low(total) & low(nuclear))
+
+
 def build(region, max_fill):
     rep = {"built": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
            "max_fill_slots": max_fill, "sources": [], "columns": {}}
@@ -104,11 +114,15 @@ def build(region, max_fill):
         if f in wide:
             gen[f"gen_{f.lower()}_mw"] = wide[f]
     gen["wind_share"] = gen["gen_wind_mw"] / gen["gen_total_mw"]
-    glitch = gen["gen_total_mw"] == 0  # every home fuel at 0 MW at once = publishing glitch
+    all_zero = gen["gen_total_mw"] == 0
+    glitch = generation_glitches(gen["gen_total_mw"], gen["gen_nuclear_mw"])
+    partial = glitch & ~all_zero
     gen[glitch] = float("nan")
     gen["interconnector_net_mw"] = wide.loc[:, inter].sum(axis=1, min_count=1)
-    st["all_zero_generation_slots_set_missing"] = int(glitch.sum())
-    st["all_zero_generation_first"] = [str(t) for t in gen.index[glitch][:5]]
+    st["all_zero_generation_slots_set_missing"] = int(all_zero.sum())
+    st["all_zero_generation_first"] = [str(t) for t in gen.index[all_zero][:5]]
+    st["partial_generation_slots_set_missing"] = int(partial.sum())
+    st["partial_generation_times"] = [str(t) for t in gen.index[partial]]
     rep["sources"].append(st)
     parts.append(gen)
 
@@ -177,6 +191,10 @@ def write_md(rep, path):
         if s.get("all_zero_generation_slots_set_missing"):
             L.append(f"- {s['source']}: {s['all_zero_generation_slots_set_missing']} slots with every home fuel at 0 MW "
                      f"({', '.join(t[:16] for t in s['all_zero_generation_first'])}): publishing glitch, treated as missing.")
+        if s.get("partial_generation_slots_set_missing"):
+            L.append(f"- {s['source']}: {s['partial_generation_slots_set_missing']} slots where the total and nuclear were both under "
+                     f"{GLITCH_RATIO:.0%} of the median around them ({', '.join(t[:16] for t in s['partial_generation_times'])}): "
+                     "some 5-minute readings look to be missing, treated as missing.")
         if "price_gbp_mwh" in s:
             p = s["price_gbp_mwh"]
             L.append(f"- MID £/MWh: min {p['min']}, mean {p['mean']}, max {p['max']}; {p['negative_slots']} negative slots (real, kept).")

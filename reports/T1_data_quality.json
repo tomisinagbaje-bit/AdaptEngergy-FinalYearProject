@@ -1,5 +1,5 @@
 {
-  "built": "2026-11-24 21:38 UTC",
+  "built": "2026-12-28 14:33 UTC",
   "max_fill_slots": 6,
   "sources": [
     {
@@ -98,6 +98,18 @@
         "2026-07-07 10:00:00+00:00",
         "2026-07-07 10:30:00+00:00",
         "2026-10-22 10:00:00+00:00"
+      ],
+      "partial_generation_slots_set_missing": 9,
+      "partial_generation_times": [
+        "2025-11-27 10:00:00+00:00",
+        "2025-11-27 10:30:00+00:00",
+        "2026-01-15 10:00:00+00:00",
+        "2026-02-24 11:00:00+00:00",
+        "2026-07-07 09:30:00+00:00",
+        "2026-08-06 11:00:00+00:00",
+        "2026-08-06 11:30:00+00:00",
+        "2026-10-22 09:30:00+00:00",
+        "2026-10-22 10:30:00+00:00"
       ]
     }
   ],
@@ -139,50 +151,50 @@
       "missing_after_pct": 0.0
     },
     "gen_total_mw": {
-      "missing_before": 4,
-      "filled": 4,
+      "missing_before": 13,
+      "filled": 13,
       "missing_after": 0,
       "missing_after_pct": 0.0
     },
     "gen_wind_mw": {
-      "missing_before": 4,
-      "filled": 4,
+      "missing_before": 13,
+      "filled": 13,
       "missing_after": 0,
       "missing_after_pct": 0.0
     },
     "gen_ccgt_mw": {
-      "missing_before": 4,
-      "filled": 4,
+      "missing_before": 13,
+      "filled": 13,
       "missing_after": 0,
       "missing_after_pct": 0.0
     },
     "gen_nuclear_mw": {
-      "missing_before": 4,
-      "filled": 4,
+      "missing_before": 13,
+      "filled": 13,
       "missing_after": 0,
       "missing_after_pct": 0.0
     },
     "gen_biomass_mw": {
-      "missing_before": 4,
-      "filled": 4,
+      "missing_before": 13,
+      "filled": 13,
       "missing_after": 0,
       "missing_after_pct": 0.0
     },
     "gen_npshyd_mw": {
-      "missing_before": 4,
-      "filled": 4,
+      "missing_before": 13,
+      "filled": 13,
       "missing_after": 0,
       "missing_after_pct": 0.0
     },
     "gen_ps_mw": {
-      "missing_before": 4,
-      "filled": 4,
+      "missing_before": 13,
+      "filled": 13,
       "missing_after": 0,
       "missing_after_pct": 0.0
     },
     "wind_share": {
-      "missing_before": 4,
-      "filled": 4,
+      "missing_before": 13,
+      "filled": 13,
       "missing_after": 0,
       "missing_after_pct": 0.0
     },

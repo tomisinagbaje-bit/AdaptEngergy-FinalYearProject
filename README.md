@@ -23,17 +23,24 @@ AdaptEnergy schedules household appliances and a home battery around Octopus Agi
 
 ```
 pip install -r SOFTWARE/requirements.txt
-python SOFTWARE/fetch_octopus_agile.py --region E      # Agile prices, West Midlands
-python SOFTWARE/fetch_elexon.py                        # Elexon MID, demand, FUELHH
 python SOFTWARE/build_dataset.py                       # data/processed/halfhourly.csv + reports/T1_data_quality.md
 python -m pytest SOFTWARE/tests -q
 ```
+
+The data behind the T1 report (24 Nov 2025 to 23 Nov 2026) is already in `data/raw/`, so the commands above rebuild the report from it. To download the latest year instead, run these first. They replace the files in `data/raw/`, so T1 will then cover different dates:
+
+```
+python SOFTWARE/fetch_octopus_agile.py --region E      # Agile prices, West Midlands
+python SOFTWARE/fetch_elexon.py                        # Elexon MID, demand, FUELHH
+```
+
+A download that is cut short or has gaps is not saved over the old file (`--force` overrides this).
 
 ## Status
 
 | Objective | What | Status |
 |---|---|---|
-| O1 | Data pipeline (T1) | Elexon data cleaned and aligned; Agile prices to add |
+| O1 | Data pipeline (T1) | T1 passes: Elexon and Agile data cleaned and aligned |
 | O2 | Power-sensing PCB (T2) | Datasheet stage |
 | O3 | Electronic load (T3) | Datasheet stage |
 | O4 | Switching and protection PCB (T4) | Datasheet stage |
