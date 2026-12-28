@@ -37,6 +37,13 @@ def test_download_full_of_gaps_is_refused(saved):
     assert saved.read_bytes() == before
 
 
+def test_empty_download_is_refused(saved):
+    before = saved.read_bytes()
+    with pytest.raises(SystemExit, match="empty"):
+        safe_save(frame(0), saved, "t", force=True)
+    assert saved.read_bytes() == before
+
+
 def test_slightly_shorter_download_is_saved(saved):
     safe_save(frame(960, "2026-01-02"), saved, "t")
     assert len(pd.read_csv(saved)) == 960

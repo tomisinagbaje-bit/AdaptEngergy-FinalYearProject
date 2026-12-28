@@ -16,6 +16,8 @@ def half_hours(times):
 def safe_save(df, path, time_col, force=False):
     path = Path(path)
     new = half_hours(df[time_col])
+    if new.empty:
+        sys.exit(f"Not saved: the download is empty. {path} has not been changed.")
     full = pd.date_range(new.min(), new.max(), freq="30min")
     missing = len(full.difference(new))
 
@@ -30,7 +32,7 @@ def safe_save(df, path, time_col, force=False):
         sys.exit(f"Not saved: {problem}. {path} has not been changed. Use --force to save it anyway.")
 
     # Write a temporary file first, so a crash part-way can't damage the real one.
-    tmp = path.with_name(path.name + ".tmp")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     df.to_csv(tmp, index=False)
     os.replace(tmp, path)
     return missing

@@ -99,3 +99,10 @@ def test_real_wind_drop_is_kept(raw):
     df, report = bd.build("E", max_fill=6)
     assert report["columns"]["gen_total_mw"]["filled"] == 0
     assert df["gen_total_mw"].iloc[60] == 12400
+
+
+def test_real_nuclear_trip_is_kept(raw):
+    scale_generation([60, 61], ["NUCLEAR"], 0)  # total falls 22%, but the other fuels don't move
+    df, report = bd.build("E", max_fill=6)
+    assert report["columns"]["gen_total_mw"]["filled"] == 0
+    assert df["gen_nuclear_mw"].iloc[60] == 0

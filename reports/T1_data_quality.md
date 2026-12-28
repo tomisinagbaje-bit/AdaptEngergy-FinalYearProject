@@ -1,6 +1,6 @@
 # T1 data-quality report
 
-Built 2026-12-28 14:33 UTC by SOFTWARE/build_dataset.py. O1: under 1% missing after cleaning, no duplicate slots.
+Built 2026-12-28 14:40 UTC by SOFTWARE/build_dataset.py. O1: under 1% missing after cleaning, no duplicate slots.
 
 **Result: PASS.** Worst column 0.0% missing after cleaning; 0 duplicate slots in the output.
 
@@ -44,4 +44,4 @@ Gaps up to 6 half-hours filled by linear interpolation, flagged in `<column>_fil
 - Elexon mid: 12 slots with price 0 and volume 0 (no trades) treated as missing, not £0.
 - MID £/MWh: min -58.54, mean 110.11, max 560.81; 350 negative slots (real, kept).
 - Elexon fuelhh: 4 slots with every home fuel at 0 MW (2026-02-24 11:30, 2026-07-07 10:00, 2026-07-07 10:30, 2026-10-22 10:00): publishing glitch, treated as missing.
-- Elexon fuelhh: 9 slots where the total and nuclear were both under 87% of the median around them (2025-11-27 10:00, 2025-11-27 10:30, 2026-01-15 10:00, 2026-02-24 11:00, 2026-07-07 09:30, 2026-08-06 11:00, 2026-08-06 11:30, 2026-10-22 09:30, 2026-10-22 10:30): some 5-minute readings look to be missing, treated as missing.
+- Elexon fuelhh: 9 slots where nuclear and the other fuels together were both under 87% of the median around them (2025-11-27 10:00, 2025-11-27 10:30, 2026-01-15 10:00, 2026-02-24 11:00, 2026-07-07 09:30, 2026-08-06 11:00, 2026-08-06 11:30, 2026-10-22 09:30, 2026-10-22 10:30): some 5-minute readings look to be missing, treated as missing.

@@ -76,11 +76,11 @@ def load_elexon(name, cols, dtype=None):
 
 def generation_glitches(total, nuclear):
     # Each half-hour averages six 5-minute readings. When some are missing, every fuel drops by the
-    # same share at once (5/6, 2/3, 1/2, 1/3, 1/6 or 0). Nuclear output is steady, so nuclear and the
-    # total both dropping for a slot or two is a publishing glitch, not a real change.
+    # same share at once (5/6, 2/3, 1/2, 1/3, 1/6 or 0). Nuclear output is steady, so nuclear and all the
+    # other fuels together both dropping is a publishing glitch. A real reactor trip only lowers nuclear.
     def low(s):
         return s < GLITCH_RATIO * s.rolling(9, center=True, min_periods=3).median()
-    return (total == 0) | (low(total) & low(nuclear))
+    return (total == 0) | (low(nuclear) & low(total - nuclear))
 
 
 def build(region, max_fill):
@@ -192,7 +192,7 @@ def write_md(rep, path):
             L.append(f"- {s['source']}: {s['all_zero_generation_slots_set_missing']} slots with every home fuel at 0 MW "
                      f"({', '.join(t[:16] for t in s['all_zero_generation_first'])}): publishing glitch, treated as missing.")
         if s.get("partial_generation_slots_set_missing"):
-            L.append(f"- {s['source']}: {s['partial_generation_slots_set_missing']} slots where the total and nuclear were both under "
+            L.append(f"- {s['source']}: {s['partial_generation_slots_set_missing']} slots where nuclear and the other fuels together were both under "
                      f"{GLITCH_RATIO:.0%} of the median around them ({', '.join(t[:16] for t in s['partial_generation_times'])}): "
                      "some 5-minute readings look to be missing, treated as missing.")
         if "price_gbp_mwh" in s:
